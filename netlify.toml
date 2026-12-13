@@ -15,3 +15,6 @@
 [[edge_functions]]
   path = "/*"
   function = "inject-integrations"
+
+[[plugins]]
+  package = "./netlify/plugins/emg-indexnow"
