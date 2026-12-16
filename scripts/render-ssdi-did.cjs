@@ -5,6 +5,7 @@ const root = path.resolve(__dirname, '..');
 const { ssdiDid, ssdiTelHref } = require('../assets/data/owned_listings_config.json').consumerSupportHelp;
 if (!/^1\d{10}$/.test(ssdiDid) || ssdiTelHref !== 'tel:' + ssdiDid) throw Error('Invalid SSDI number');
 const marker = 'REPLACE_WITH_SSDI_DID';
+const display = '(' + ssdiDid.slice(1,4) + ') ' + ssdiDid.slice(4,7) + '-' + ssdiDid.slice(7);
 let pages = 0;
 for (const rel of fs.readdirSync(root, {recursive:true})) {
   if (rel.split(path.sep).some(p=>p.startsWith('.') || p === 'node_modules')) continue;
@@ -16,6 +17,7 @@ for (const rel of fs.readdirSync(root, {recursive:true})) {
   // Remove the pre-launch warning before replacing its comparison literal.
   const out = original.replace(/if \(link\.getAttribute\('href'\) === 'tel:REPLACE_WITH_SSDI_DID'\) \{[^}]*\}/g,'')
     .replaceAll('tel:' + marker, ssdiTelHref)
+    .replaceAll('>' + marker + '</a>', '>' + display + '</a>')
     .replace(/<a\b[^>]*\bdata-ssdi-did\b[^>]*>/gi, a=>a.replace(/href="tel:[^"]*"/, 'href="'+ssdiTelHref+'"'));
   if (out.includes(marker) || out.includes('Add SSDI DID before launch') || !out.includes(ssdiTelHref)) throw Error('Check SSDI links in ' + rel);
   if (html) pages++;
