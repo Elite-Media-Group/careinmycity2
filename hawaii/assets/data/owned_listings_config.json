@@ -20,8 +20,8 @@
     "requiredOn": "All live/indexable final expense pages and all protected final expense pages before batch unlock.",
     "implementationStatus": "CSH listing present on every detected final expense page; DID placeholder must be replaced before live call routing.",
     "searchFallbackEnabled": true,
-    "ssdiDid": "REPLACE_WITH_SSDI_DID",
-    "ssdiTelHref": "tel:REPLACE_WITH_SSDI_DID",
-    "ssdiImplementationStatus": "CSH listing present on live SSDI guide and protected local SSDI pages; DID placeholder must be replaced before live call routing."
+    "ssdiDid": "12625004235",
+    "ssdiTelHref": "tel:12625004235",
+    "ssdiImplementationStatus": "Consumer Support Help SSDI links rendered during the site build."
   }
 }
