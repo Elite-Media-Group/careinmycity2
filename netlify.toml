@@ -1,5 +1,5 @@
 [build]
-  command = "node scripts/render-final-expense-did.cjs && node scripts/render-final-expense-search.cjs"
+  command = "node scripts/render-final-expense-did.cjs && node scripts/render-final-expense-search.cjs && node scripts/render-ssdi-did.cjs"
   publish = "."
 
 [functions]
