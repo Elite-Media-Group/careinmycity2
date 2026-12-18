@@ -953,33 +953,63 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 
-/* Monetization layer: prototype lead capture */
-function cimCareLeadPayload(form) {
-  const payload = {
-    name: form.querySelector('[name="name"]')?.value || '',
-    phone: form.querySelector('[name="phone"]')?.value || '',
-    email: form.querySelector('[name="email"]')?.value || '',
-    timeline: form.querySelector('[name="timeline"]')?.value || '',
-    notes: form.querySelector('[name="notes"]')?.value || '',
-    state: form.dataset.state || '',
-    city: form.dataset.city || '',
-    careType: form.dataset.careType || '',
-    sourcePage: window.location.pathname,
-    createdAt: new Date().toISOString()
-  };
-  return payload;
-}
-
+/* Care requests are confirmed by Loop before showing success. */
 function cimInitLeadCaptureForms() {
   document.querySelectorAll('[data-lead-form]').forEach((form) => {
-    form.addEventListener('submit', (event) => {
+    let inFlight = false;
+    let submittedPayload = '';
+    let submissionId;
+    const status = form.querySelector('.lead-capture-success');
+    const button = form.querySelector('button[type="submit"]');
+    const value = (name) => form.querySelector('[name="' + name + '"]')?.value.trim() || '';
+
+    const showStatus = (message, isError) => {
+      status.textContent = message;
+      status.hidden = false;
+      status.setAttribute('role', isError ? 'alert' : 'status');
+    };
+
+    form.addEventListener('submit', async (event) => {
       event.preventDefault();
-      const payload = cimCareLeadPayload(form);
-      const existing = JSON.parse(localStorage.getItem('careinmycity_leads') || '[]');
-      existing.push(payload);
-      localStorage.setItem('careinmycity_leads', JSON.stringify(existing));
-      const success = form.querySelector('.lead-capture-success');
-      if (success) success.hidden = false;
+      if (inFlight) return;
+      const phoneDigits = value('phone').replace(/\D/g, '');
+      const phone = phoneDigits.length === 10 ? '+1' + phoneDigits : phoneDigits ? '+' + phoneDigits : '';
+      const email = value('email').toLowerCase();
+      const fields = {
+        name: value('name'), phone, email, timeline: value('timeline'),
+        state: form.dataset.state || '', area: form.dataset.city || '',
+        service: form.dataset.careType || '', landingPath: location.pathname,
+        consent: form.querySelector('[name="lead-consent"]')?.checked === true,
+      };
+      if (fields.name.length < 2 || (!phone && !email) ||
+          (phone && !/^\+[1-9]\d{9,14}$/.test(phone)) ||
+          (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) || !fields.consent) {
+        showStatus('Enter your name and a valid phone number or email, and confirm that we may contact you about this request.', true);
+        return;
+      }
+
+      const fingerprint = JSON.stringify(fields);
+      if (fingerprint !== submittedPayload) {
+        submissionId = crypto.randomUUID();
+        submittedPayload = fingerprint;
+      }
+      inFlight = true;
+      button.disabled = true;
+      showStatus('Sending your request…', false);
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...fields, submissionId }),
+        });
+        if (!response.ok || (await response.json()).accepted !== true) throw new Error();
+        showStatus('Your request was received. We may contact you using the details you provided.', false);
+        form.querySelectorAll('input, select, button').forEach((control) => { control.disabled = true; });
+      } catch {
+        button.disabled = false;
+        showStatus('We could not confirm your request. Your details are still here. Please try again.', true);
+      } finally {
+        inFlight = false;
+      }
     });
   });
 }
