@@ -978,7 +978,6 @@ function cimInitLeadCaptureForms() {
       const existing = JSON.parse(localStorage.getItem('careinmycity_leads') || '[]');
       existing.push(payload);
       localStorage.setItem('careinmycity_leads', JSON.stringify(existing));
-      console.log('CareInMyCity lead payload', payload);
       const success = form.querySelector('.lead-capture-success');
       if (success) success.hidden = false;
     });
