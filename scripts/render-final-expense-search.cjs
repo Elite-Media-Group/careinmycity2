@@ -51,3 +51,11 @@ update('sitemap.xml', xml => xml.replace(/\s*<url>\s*<loc>https:\/\/careinmycity
     return entry.includes('<lastmod>') ? entry.replace(/<lastmod>[^<]*<\/lastmod>/, '<lastmod>' + date + '</lastmod>')
       : entry.replace('</loc>', '</loc>\n    <lastmod>' + date + '</lastmod>');
   }));
+
+// Check the published sitemap after removing the legacy service alias.
+const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
+const locations = [...sitemap.matchAll(/<loc>\s*([^<]+?)\s*<\/loc>/g)].map(m => m[1]);
+if (locations.filter(url => url === 'https://careinmycity.com' + guide).length !== 1 ||
+    locations.includes('https://careinmycity.com/services/final-expense-support/')) {
+  throw new Error('Expected one canonical final expense guide and no redirected alias in sitemap.xml');
+}
