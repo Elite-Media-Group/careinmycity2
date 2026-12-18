@@ -7,12 +7,6 @@
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://careinmycity.com/about/</loc>
-    <lastmod>2026-06-18</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
     <loc>https://careinmycity.com/contact/</loc>
     <lastmod>2026-06-18</lastmod>
     <changefreq>weekly</changefreq>
@@ -36559,7 +36553,7 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://careinmycity.com/tools/carl-care-quiz/</loc>
+    <loc>https://careinmycity.com/tools/carl-care-quiz</loc>
     <lastmod>2026-06-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -36601,7 +36595,7 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://careinmycity.com/tools/provider-call-prep/</loc>
+    <loc>https://careinmycity.com/tools/provider-call-prep</loc>
     <lastmod>2026-06-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
